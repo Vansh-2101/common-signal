@@ -1,0 +1,6 @@
+services:
+  syntheticworld:
+    build: .
+    ports:
+      - "127.0.0.1:${SYNTHETICWORLD_PORT:-8000}:8000"
+    restart: unless-stopped

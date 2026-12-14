@@ -1,0 +1,5 @@
+SyntheticWorld · Find a Way
+
+The scout learns local navigation through trial and error. The two robots also learn how to communicate a move using four symbols. The experiment retains the dark maze board and surrounds it with a redesigned workbench and a live move inspector.
+
+In 256 held-out mazes, the trained system solved 234. Resetting only navigation while keeping the trained code solved 42 of those same mazes. The frozen test uses fixed learned weights and keeps only within-maze visit memory.
