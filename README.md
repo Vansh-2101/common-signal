@@ -1,17 +1,40 @@
 # Common Signal
 
-Watch a scout and rover learn navigation and communication while trying random mazes.
+**An interactive experiment in how two agents learn to communicate.**
 
-1. **Start training** to watch the scout pick a direction, send a symbol, and learn from the rover’s actual move. Pause to step one move at a time or use faster training.
-2. **Test on a fresh maze** after the first complete training maze. The untrained and trained pairs use the same layout, start, goal, and turn budget. Both sets of weights stay frozen.
-3. **Scramble signals** after the comparison to rerun the trained pair on that layout with a remapped channel.
-4. **Relearn live** to watch the pair adapt its signal tables while the scrambled wiring and navigation weights stay fixed. **Test recovery on a fresh maze** compares the old and adapted signal tables through the same fixed scramble, with learning off.
+A scout can see the goal in a maze. A rover decides where to move from a single letter, A, B, C, or D. The agents learn through feedback. Once they have a working code, you can scramble the letters in transit and see whether they learn to coordinate again.
 
-The dot check asks for the same ten directions each time. A green dot means the rover chose the direction that the scout intended. The graph, score tables, and optional 32-maze comparison live under **How it works**.
+[Open Common Signal](https://common-signal.onrender.com/) · [Go straight to the lab](https://common-signal.onrender.com/lab)
 
-Runs use a fresh seed by default. **Repeat a run** accepts a previous seed. [Experiment design and results](docs/experiment.md)
+## Try the experiment
+
+1. **Train the agents.** Watch the scout send letters and the rover try moves. Pause and select **One move** to see what happens on a single turn.
+2. **Compare before and after practice.** Run the untrained and trained pairs on the same fresh maze with learning paused.
+3. **Scramble the letters.** Run the trained pair again on that maze with each letter remapped in transit.
+4. **Relearn and test recovery.** Let the agents practice with the scramble in place. Then test the original and adapted codes on the same unseen maze.
+
+The ten-dot check asks for the same ten directions, in the same order, after training, scrambling, and relearning. A green dot means the rover chose the direction the scout intended. The maze ends with **Goal reached** or **Time ran out**. Open **How it works** to inspect the score tables, accuracy graph, and move history.
+
+## How the agents learn
+
+The scout learns to pick a direction using nearby walls, visit history, and the direction of the goal. It then picks a letter from a score table. The rover reads that letter and uses its own table to pick a direction. Feedback updates the two choices used on that turn. During recovery, the agents adapt their signal tables while navigation weights and the scrambled channel stay fixed.
+
+Each run starts from a seed. Use **Repeat a run** and follow the same steps to reproduce an experiment. [Experiment design and evaluation](docs/experiment.md)
 
 ## Run locally
+
+Start the app with Docker from the repository root.
+
+```sh
+docker compose up --build
+```
+
+Open the [local site](http://127.0.0.1:8000/).
+
+<details>
+<summary>Run without Docker</summary>
+
+Use Python 3.12 and Node.js 22. These commands are for Windows PowerShell.
 
 ```powershell
 python -m venv .venv
@@ -21,12 +44,10 @@ npm.cmd --prefix frontend run build
 .venv/Scripts/python.exe -m uvicorn syntheticworld.api:app --host 127.0.0.1 --port 8000
 ```
 
-Open the [introduction](http://127.0.0.1:8000/) or go directly to [the lab](http://127.0.0.1:8000/lab). Run `.venv/Scripts/python.exe -m pytest -q` for the regression suite. Docker users can run `docker compose up --build`. Training lives in memory during a browser session.
+Run the Python test suite with `.venv/Scripts/python.exe -m pytest -q`.
 
-## Deploy and update
+</details>
 
-Push the project to a GitHub repository on `main`. In Render, create a [Blueprint](https://render.com/docs/infrastructure-as-code) from the connected repository. The included `render.yaml` provisions one Free Docker web service. After the first deployment, open the public URL, follow **Open the live lab**, and try a training move. The health endpoint is `/api/health`.
+## Stack and deployment
 
-For later changes, push a branch and open a pull request. GitHub runs the Python tests and frontend build. When the checks pass on `main`, Render automatically deploys the new version.
-
-The free service sleeps after 15 minutes of inactivity. The next visit may take about a minute to load. Training runs are stored in memory and reset when the service restarts or redeploys. [Render free-tier limits](https://render.com/docs/free)
+Python and Mesa run the simulation. FastAPI serves the simulation API and the React, TypeScript, and Recharts interface. GitHub Actions runs the Python tests and frontend build. The Docker service is deployed to Render using the [Blueprint](render.yaml).
